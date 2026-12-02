@@ -1,0 +1,53 @@
+# ---------------------------------------------------------------
+# Data (raw GEO downloads and intermediate matrices are NOT tracked;
+# run `python run_pipeline.py` to regenerate them)
+# ---------------------------------------------------------------
+data/*
+!data/README.md
+*.gz
+*.h5
+*.h5ad
+*.rds
+*.RData
+*.Rhistory
+*.pkl
+*.parquet
+
+# ---------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.python-version
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# ---------------------------------------------------------------
+# R
+# ---------------------------------------------------------------
+.Rproj.user/
+.Ruserdata
+*.Rproj
+
+# ---------------------------------------------------------------
+# Editors / OS
+# ---------------------------------------------------------------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Pipeline logs
+logs/
+*.log

@@ -27,6 +27,7 @@ STEPS = [
     ("nasal", "src/nasal_epithelium.py", "Optional: GSE137747 nasal epithelium + cross-tissue comparison"),
     ("figures", "src/figures.py", "Publication figures"),
     ("report", "src/report.py", "Results report (results/REPORT.md)"),
+    ("pdf", "src/report_pdf.py", "PDF results report (results/REPORT.pdf)"),
 ]
 NAMES = [s[0] for s in STEPS]
 

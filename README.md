@@ -23,6 +23,7 @@ The whole analysis runs with a single command, and every number below is produce
 by the scripts in `src/`.
 
 > **Full results with gene tables:** [`results/REPORT.md`](results/REPORT.md) ·
+> **PDF report:** [`results/REPORT.pdf`](results/REPORT.pdf) ·
 > **Walkthrough notebook:** [`notebooks/01_results_walkthrough.ipynb`](notebooks/01_results_walkthrough.ipynb) ·
 > **Methods:** [`docs/methods.md`](docs/methods.md)
 
@@ -97,7 +98,7 @@ downloaded at run time and are not stored in the repository.
 | 4 | [`enrichment.py`](src/enrichment.py) | Over-representation tests (gseapy) for up- and down-regulated DEGs against KEGG 2021, Reactome 2022 and GO BP 2023, using the **tested genes as background**; per-sample IFN-α/β score |
 | 5 | [`classifier.py`](src/classifier.py) | Logistic regression + random forest, Influenza vs Bacterial. All feature processing happens **inside** CV folds. Hold-out test, nested repeated CV, permutation test, age baselines |
 | 6 | [`nasal_epithelium.py`](src/nasal_epithelium.py) | Optional GSE137747 extension: paired `~ donor + time` DE and cross-tissue comparison |
-| 7 | [`figures.py`](src/figures.py) / [`report.py`](src/report.py) | 300-dpi PNG + PDF figures; `results/REPORT.md`, generated from the tables |
+| 7 | [`figures.py`](src/figures.py) / [`report.py`](src/report.py) / [`report_pdf.py`](src/report_pdf.py) | 300-dpi PNG + PDF figures; `results/REPORT.md` and `results/REPORT.pdf`, generated from the tables |
 
 Full details are in [`docs/methods.md`](docs/methods.md).
 
@@ -307,6 +308,7 @@ Influenza-Host-Response/
 ├── notebooks/               # results walkthrough notebook (executed)
 ├── results/
 │   ├── REPORT.md            # auto-generated report with all gene tables
+│   ├── REPORT.pdf           # the same results as an 18-page PDF
 │   ├── tables/              # DE results, DEG lists, enrichment, classifier metrics, signatures
 │   └── figures/             # PNG (300 dpi) + PDF; qc/ subfolder
 ├── docs/methods.md

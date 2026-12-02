@@ -12,6 +12,8 @@ Outputs
   results/tables/DE_<contrast>_DEGs.csv     filtered DEGs, sorted by padj
   results/tables/DE_summary.csv             counts of up/down DEGs
   results/tables/DE_overlap.csv             shared vs contrast-specific DEGs
+  results/tables/DE_age_sensitivity_summary.csv   Influenza vs Bacterial re-fit
+                                            with age as a covariate (confound check)
   data/processed/vst_qcpass.csv.gz          VST matrix used for heatmaps/PCA
   data/processed/normalized_counts.csv.gz   DESeq2 size-factor-normalised counts
 
@@ -71,6 +73,55 @@ def run_contrast(dds, num: str, den: str, ann: pd.DataFrame, inference) -> pd.Da
     return res
 
 
+def age_sensitivity(counts: pd.DataFrame, meta: pd.DataFrame, ann: pd.DataFrame,
+                    main_res: pd.DataFrame, inference) -> None:
+    """Re-fit Influenza vs Bacterial with age as an extra covariate.
+
+    The bacterial cohort is much older (median 64 y) than the influenza cohort
+    (median 18 y). Age and group overlap only partially (influenza 0-51 y,
+    bacterial 33-87 y), so this model is weakly identified and is used only
+    to gauge how much of the main signal could be age-driven.
+    """
+    num, den = "Influenza", "Bacterial"
+    keep = meta["group"].isin([num, den])
+    m = meta.loc[keep, ["batch", "sex", "group", "age"]].copy()
+    m["group"] = pd.Categorical(m["group"].astype(str), categories=[den, num])
+    m["age_z"] = (m["age"] - m["age"].mean()) / m["age"].std()
+    m = m[["batch", "sex", "age_z", "group"]]
+    m[["batch", "sex"]] = m[["batch", "sex"]].astype(str)
+    c = counts.loc[:, m.index]
+    dds = DeseqDataSet(counts=c.T.astype(int), metadata=m,
+                       design="~batch + sex + age_z + group", refit_cooks=True,
+                       inference=inference, quiet=True)
+    dds.deseq2()
+    ds = DeseqStats(dds, contrast=["group", num, den], alpha=C.PADJ_THRESHOLD,
+                    inference=inference, quiet=True)
+    ds.summary()
+    adj = ds.results_df.join(ann[["label"]]).rename(columns={"label": "symbol"})
+    adj["is_DEG"] = (adj["padj"] < C.PADJ_THRESHOLD) & (adj["log2FoldChange"].abs() > C.LFC_THRESHOLD)
+    adj.sort_values("padj").to_csv(C.TABLES_DIR / "DE_Influenza_vs_Bacterial_age_adjusted_full.csv")
+
+    both = main_res[["log2FoldChange", "is_DEG"]].join(
+        adj[["log2FoldChange", "padj", "is_DEG"]], rsuffix="_adj", how="inner")
+    main_degs = both[both["is_DEG"]]
+    retained = main_degs[(main_degs["padj"] < C.PADJ_THRESHOLD) &
+                         (np.sign(main_degs["log2FoldChange"]) == np.sign(main_degs["log2FoldChange_adj"]))]
+    rho = both[["log2FoldChange", "log2FoldChange_adj"]].corr(method="spearman").iloc[0, 1]
+    rho_deg = main_degs[["log2FoldChange", "log2FoldChange_adj"]].corr(method="spearman").iloc[0, 1]
+    out = pd.DataFrame([{
+        "model": "~batch + sex + age_z + group (Influenza vs Bacterial samples only)",
+        "samples": int(keep.sum()),
+        "DEGs_age_adjusted": int(adj["is_DEG"].sum()),
+        "DEGs_main_model": int(main_res["is_DEG"].sum()),
+        "main_DEGs_still_padj_lt_0.05_same_sign": len(retained),
+        "pct_main_DEGs_retained": round(100 * len(retained) / max(len(main_degs), 1), 1),
+        "spearman_LFC_all_genes": round(rho, 3),
+        "spearman_LFC_main_DEGs": round(rho_deg, 3),
+    }])
+    out.to_csv(C.TABLES_DIR / "DE_age_sensitivity_summary.csv", index=False)
+    print("\nAge sensitivity (Influenza vs Bacterial):\n" + out.T.to_string(header=False))
+
+
 def main() -> None:
     counts, meta, ann = common.load_processed(qc_pass_only=True)
     print(f"DE on {counts.shape[1]} samples:")
@@ -85,10 +136,11 @@ def main() -> None:
     inference = DefaultInference(n_cpus=common.n_cpus())
     dds = fit_deseq(counts, meta, inference)
 
-    summary_rows, deg_sets = [], {}
+    summary_rows, deg_sets, all_res = [], {}, {}
     for num, den in C.CONTRASTS:
         name = C.contrast_name(num, den)
         res = run_contrast(dds, num, den, ann, inference)
+        all_res[name] = res
         res.to_csv(C.TABLES_DIR / f"DE_{name}_full.csv")
         degs = res[res["is_DEG"]]
         degs.to_csv(C.TABLES_DIR / f"DE_{name}_DEGs.csv")
@@ -128,6 +180,8 @@ def main() -> None:
     vst = common.vst(counts, meta)
     vst.to_csv(C.PROCESSED_DIR / "vst_qcpass.csv.gz")
     print("\nSaved normalised counts and VST matrix.")
+
+    age_sensitivity(counts, meta, ann, all_res["Influenza_vs_Bacterial"], inference)
 
 
 if __name__ == "__main__":

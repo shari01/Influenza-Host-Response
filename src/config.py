@@ -81,8 +81,13 @@ MIN_COUNT = 10                # pre-filter: gene needs >= MIN_COUNT reads ...
 # variable of interest.
 DESIGN_FACTORS = ["batch", "sex", "group"]
 
-# QC: samples more than this many MADs below the median (on log10 library
-# size or on number of detected genes) are flagged and excluded.
+# QC. Exclusion uses absolute floors appropriate for ~50M-read whole-blood
+# libraries. A robust MAD rule (> 3 MADs below the median) is also computed
+# and reported, but is informational only: on this dataset it flagged four
+# healthy samples with 27-33M reads that cluster normally in PCA (see
+# docs/methods.md), so it was not used for exclusion.
+QC_MIN_LIBRARY_SIZE = 15_000_000
+QC_MIN_DETECTED_GENES = 10_000
 QC_MAD_CUTOFF = 3.0
 N_TOP_VAR_GENES_PCA = 500
 

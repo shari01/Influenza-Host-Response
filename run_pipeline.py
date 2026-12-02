@@ -4,6 +4,7 @@
     python run_pipeline.py                 # all steps
     python run_pipeline.py --from enrichment
     python run_pipeline.py --only figures report
+    python run_pipeline.py --skip nasal    # main GSE161731 analysis only
 
 Each step is an independent script in src/ and is executed in its own
 process, so a step can also be run on its own, e.g. `python src/qc.py`.
@@ -23,6 +24,7 @@ STEPS = [
     ("de", "src/differential_expression.py", "PyDESeq2 differential expression"),
     ("enrichment", "src/enrichment.py", "KEGG / Reactome / GO BP over-representation"),
     ("classifier", "src/classifier.py", "Influenza vs Bacterial classifier"),
+    ("nasal", "src/nasal_epithelium.py", "Optional: GSE137747 nasal epithelium + cross-tissue comparison"),
     ("figures", "src/figures.py", "Publication figures"),
     ("report", "src/report.py", "Results report (results/REPORT.md)"),
 ]
@@ -33,6 +35,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--from", dest="start", choices=NAMES, help="start at this step")
     ap.add_argument("--only", nargs="+", choices=NAMES, help="run only these steps")
+    ap.add_argument("--skip", nargs="+", choices=NAMES, default=[], help="skip these steps")
     args = ap.parse_args()
 
     steps = STEPS
@@ -40,6 +43,7 @@ def main() -> int:
         steps = [s for s in STEPS if s[0] in args.only]
     elif args.start:
         steps = STEPS[NAMES.index(args.start):]
+    steps = [s for s in steps if s[0] not in args.skip]
 
     t_all = time.time()
     for name, script, desc in steps:

@@ -70,6 +70,8 @@ def fig_pca(vst, meta):
     ax.grid(True)
     ax.set_axisbelow(True)
     P.save(fig, "fig1_pca")
+    pd.DataFrame({"PC": ["PC1", "PC2"], "variance_explained_pct": ve.round(2)}).to_csv(
+        C.TABLES_DIR / "pca_variance_explained.csv", index=False)
     return ve
 
 
@@ -284,11 +286,16 @@ def fig_roc():
     for name in ["Logistic regression", "Random forest"]:
         c = rc["holdout"][name]
         r = ho.loc[name]
-        ax.step(c["fpr"], c["tpr"], where="post", color=MODEL_COLORS[name], linewidth=2,
-                label=f"{name}: AUC {r['roc_auc']:.2f} (95% CI {r['auc_95ci_low']:.2f}-{r['auc_95ci_high']:.2f})")
+        lw, ls = (3.2, "-") if name == "Logistic regression" else (1.6, (0, (4, 2)))
+        ax.step(c["fpr"], c["tpr"], where="post", color=MODEL_COLORS[name], linewidth=lw,
+                linestyle=ls,
+                label=(f"{name}: AUC {r['roc_auc']:.2f}; {int(r['n_correct'])}/{int(r['n_test'])} correct "
+                       f"(acc. 95% CI {100*r['accuracy_95ci_low_exact']:.0f}-"
+                       f"{100*r['accuracy_95ci_high_exact']:.0f}%)"))
     ax.plot([0, 1], [0, 1], color=C.AXIS, linewidth=0.8)
     n_te = int(ho.iloc[0]["n_test"])
-    ax.set_title(f"B  Held-out test set (n={n_te}, scored once)", loc="left")
+    ax.set_title(f"B  Held-out test set (n={n_te}, scored once)\nexact Clopper-Pearson CI on accuracy",
+                 loc="left")
 
     for ax in axes[:2]:
         ax.set_xlabel("False positive rate (1 - specificity)")

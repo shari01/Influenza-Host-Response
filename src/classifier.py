@@ -16,7 +16,8 @@ Evaluation
 ----------
 1. Hold-out: stratified 70/30 split. Hyper-parameters (k, C / max_features)
    tuned by inner stratified CV on the training set only; the test set is
-   scored once. ROC-AUC (with bootstrap 95% CI), confusion matrix,
+   scored once. ROC-AUC (bootstrap 95% CI - degenerate when separation is
+   perfect), exact Clopper-Pearson 95% CI on accuracy, confusion matrix,
    sensitivity, specificity.
 2. Nested repeated CV on all samples (outer 5-fold x 10 repeats, inner 4-fold
    grid search) - the more stable performance estimate for n = 40.
@@ -43,7 +44,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import config as C  # noqa: E402
 import common  # noqa: E402
 
-from scipy.stats import spearmanr  # noqa: E402
+from scipy.stats import binomtest, spearmanr  # noqa: E402
 from sklearn.base import BaseEstimator, TransformerMixin, clone  # noqa: E402
 from sklearn.ensemble import RandomForestClassifier  # noqa: E402
 from sklearn.feature_selection import SelectKBest, f_classif  # noqa: E402
@@ -180,8 +181,12 @@ def holdout(X, y, specs, gene_ids=None):
         gs.fit(X[tr], y[tr])
         p = gs.predict_proba(X[te])[:, 1]
         m = binary_metrics(y[te], p)
-        lo, hi = bootstrap_auc_ci(y[te], p)
+        lo, hi = bootstrap_auc_ci(y[te], p)   # degenerate (1-1) under perfect separation
+        n_correct = m["TP"] + m["TN"]
+        acc_ci = binomtest(n_correct, len(te)).proportion_ci(confidence_level=0.95, method="exact")
         rows.append({"model": name, **m, "auc_95ci_low": lo, "auc_95ci_high": hi,
+                     "n_correct": n_correct,
+                     "accuracy_95ci_low_exact": acc_ci.low, "accuracy_95ci_high_exact": acc_ci.high,
                      "n_train": len(tr), "n_test": len(te),
                      "inner_cv_auc": gs.best_score_, "best_params": json.dumps(gs.best_params_)})
         fpr, tpr, _ = roc_curve(y[te], p)

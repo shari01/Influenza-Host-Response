@@ -1,0 +1,2 @@
+model,samples,DEGs_age_adjusted,DEGs_main_model,main_DEGs_still_padj_lt_0.05_same_sign,pct_main_DEGs_retained,spearman_LFC_all_genes,spearman_LFC_main_DEGs
+~batch + sex + age_z + group (Influenza vs Bacterial samples only),40,2890,3910,2421,61.9,0.86,0.927

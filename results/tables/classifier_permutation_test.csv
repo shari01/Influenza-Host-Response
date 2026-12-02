@@ -1,0 +1,2 @@
+observed_cv_auc,perm_auc_mean,perm_auc_95pct,n_permutations,p_value
+1.0,0.49837916666666665,0.709375,200,0.004975124378109453

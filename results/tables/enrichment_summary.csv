@@ -1,0 +1,19 @@
+contrast,direction,n_genes,library,terms_FDR_lt_0.05
+Influenza vs Healthy,up_in_Influenza,629,KEGG,22
+Influenza vs Healthy,up_in_Influenza,629,Reactome,35
+Influenza vs Healthy,up_in_Influenza,629,GO_BP,156
+Influenza vs Healthy,up_in_Healthy,567,KEGG,12
+Influenza vs Healthy,up_in_Healthy,567,Reactome,45
+Influenza vs Healthy,up_in_Healthy,567,GO_BP,35
+Bacterial vs Healthy,up_in_Bacterial,2407,KEGG,135
+Bacterial vs Healthy,up_in_Bacterial,2407,Reactome,163
+Bacterial vs Healthy,up_in_Bacterial,2407,GO_BP,452
+Bacterial vs Healthy,up_in_Healthy,2985,KEGG,18
+Bacterial vs Healthy,up_in_Healthy,2985,Reactome,44
+Bacterial vs Healthy,up_in_Healthy,2985,GO_BP,38
+Influenza vs Bacterial,up_in_Influenza,1725,KEGG,26
+Influenza vs Bacterial,up_in_Influenza,1725,Reactome,13
+Influenza vs Bacterial,up_in_Influenza,1725,GO_BP,56
+Influenza vs Bacterial,up_in_Bacterial,1798,KEGG,66
+Influenza vs Bacterial,up_in_Bacterial,1798,Reactome,55
+Influenza vs Bacterial,up_in_Bacterial,1798,GO_BP,149

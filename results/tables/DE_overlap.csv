@@ -1,0 +1,5 @@
+set,n
+Influenza_vs_Healthy only,440
+Bacterial_vs_Healthy only,5115
+Shared (both vs Healthy),896
+Influenza_vs_Bacterial,3910

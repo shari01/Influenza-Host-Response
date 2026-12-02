@@ -1,0 +1,38 @@
+gsm,title,cell type,donor,time,library,time_from_title,label_conflict
+GSM4086469,S19-1 0h,In vitro differentiated nasal epithelial cells,S19-1,0h,RHP3944,0h,False
+GSM4086470,S19-1 8h,In vitro differentiated nasal epithelial cells,S19-1,8h,RHP3945,8h,False
+GSM4086471,S19-1 48h,In vitro differentiated nasal epithelial cells,S19-1,24h,RHP3947,48h,True
+GSM4086472,S02-1 0h,In vitro differentiated nasal epithelial cells,S02-1,0h,RHP3952,0h,False
+GSM4086473,S02-1 8h,In vitro differentiated nasal epithelial cells,S02-1,8h,RHP3953,8h,False
+GSM4086474,S02-1 48h,In vitro differentiated nasal epithelial cells,S02-1,24h,RHP3955,48h,True
+GSM4086475,33-3 0h,In vitro differentiated nasal epithelial cells,33-3,0h,RHP3956,0h,False
+GSM4086476,33-3 8h,In vitro differentiated nasal epithelial cells,33-3,8h,RHP3957,8h,False
+GSM4086477,33-3 48h,In vitro differentiated nasal epithelial cells,33-3,24h,RHP3959,48h,True
+GSM4086478,61.1-0h,In vitro differentiated nasal epithelial cells,61.1,0h,RHP5570,0h,False
+GSM4086479,61.1-8h,In vitro differentiated nasal epithelial cells,61.1,8h,RHP5571,8h,False
+GSM4086480,61.1-24h,In vitro differentiated nasal epithelial cells,61.1,24h,RHP5572,24h,False
+GSM4086481,61.1-48h,In vitro differentiated nasal epithelial cells,61.1,48h,RHP5573,48h,False
+GSM4086482,96.1-0h,In vitro differentiated nasal epithelial cells,96.1,0h,RHP5574,0h,False
+GSM4086483,96.1-8h,In vitro differentiated nasal epithelial cells,96.1,8h,RHP5575,8h,False
+GSM4086484,96.1-24h,In vitro differentiated nasal epithelial cells,96.1,24h,RHP5576,24h,False
+GSM4086485,96.1-48h,In vitro differentiated nasal epithelial cells,96.1,48h,RHP5577,48h,False
+GSM4086486,121.2-0h,In vitro differentiated nasal epithelial cells,121.2,0h,RHP5578,0h,False
+GSM4086487,121.2-8h,In vitro differentiated nasal epithelial cells,121.2,8h,RHP5579,8h,False
+GSM4086488,121.2-24h,In vitro differentiated nasal epithelial cells,121.2,24h,RHP5580,24h,False
+GSM4086489,121.2-48h,In vitro differentiated nasal epithelial cells,121.2,48h,RHP5581,48h,False
+GSM4086490,62.4-0h,In vitro differentiated nasal epithelial cells,62.4,0h,RHP5586,0h,False
+GSM4086491,62.4-8h,In vitro differentiated nasal epithelial cells,62.4,8h,RHP5587,8h,False
+GSM4086492,62.4-24h,In vitro differentiated nasal epithelial cells,62.4,24h,RHP5588,24h,False
+GSM4086493,62.4-48h,In vitro differentiated nasal epithelial cells,62.4,48h,RHP5589,48h,False
+GSM4086494,17.1-0h,In vitro differentiated nasal epithelial cells,17.1,0h,RHP5594,0h,False
+GSM4086495,17.1-8h,In vitro differentiated nasal epithelial cells,17.1,8h,RHP5595,8h,False
+GSM4086496,17.1-24h,In vitro differentiated nasal epithelial cells,17.1,24h,RHP5597,24h,False
+GSM4086497,17.1-48h,In vitro differentiated nasal epithelial cells,17.1,48h,RHP5598,48h,False
+GSM4086498,122.1-0h,In vitro differentiated nasal epithelial cells,122.1,0h,RHP5606,0h,False
+GSM4086499,122.1-8h,In vitro differentiated nasal epithelial cells,122.1,8h,RHP5607,8h,False
+GSM4086500,122.1-24h,In vitro differentiated nasal epithelial cells,122.1,24h,RHP5609,24h,False
+GSM4086501,122.1-48h,In vitro differentiated nasal epithelial cells,122.1,48h,RHP5610,48h,False
+GSM4086502,130.1-0h,In vitro differentiated nasal epithelial cells,130.1,0h,RHP5612,0h,False
+GSM4086503,130.1-8h,In vitro differentiated nasal epithelial cells,130.1,8h,RHP5613,8h,False
+GSM4086504,130.1-24h,In vitro differentiated nasal epithelial cells,130.1,24h,RHP5615,24h,False
+GSM4086505,130.1-48h,In vitro differentiated nasal epithelial cells,130.1,48h,RHP5616,48h,False

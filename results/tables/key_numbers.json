@@ -1,0 +1,211 @@
+{
+  "samples_total_geo": 198,
+  "samples_analysed": 59,
+  "samples_excluded_qc": [
+    "94478"
+  ],
+  "group_n": {
+    "Bacterial": 23,
+    "Healthy": 19,
+    "Influenza": 17
+  },
+  "genes_tested": 19609,
+  "DEGs": {
+    "Influenza vs Healthy": {
+      "total": 1336,
+      "up": 701,
+      "down": 635
+    },
+    "Bacterial vs Healthy": {
+      "total": 6011,
+      "up": 2749,
+      "down": 3262
+    },
+    "Influenza vs Bacterial": {
+      "total": 3910,
+      "up": 1873,
+      "down": 2037
+    }
+  },
+  "shared_infection_DEGs_up": 326,
+  "shared_infection_DEGs_down": 500,
+  "influenza_specific_up_genes": 289,
+  "bacterial_specific_up_genes": 1623,
+  "age_sensitivity_pct_retained": 61.9,
+  "age_sensitivity_spearman_DEGs": 0.927,
+  "ifn_tests": [
+    {
+      "group_a": "Healthy",
+      "group_b": "Influenza",
+      "median_a": -0.4037259938788018,
+      "median_b": 0.6359650355250129,
+      "p_bonferroni": 3.7377283052322305e-06
+    },
+    {
+      "group_a": "Healthy",
+      "group_b": "Bacterial",
+      "median_a": -0.4037259938788018,
+      "median_b": -0.28726335289753324,
+      "p_bonferroni": 0.5924018706274546
+    },
+    {
+      "group_a": "Influenza",
+      "group_b": "Bacterial",
+      "median_a": 0.6359650355250129,
+      "median_b": -0.28726335289753324,
+      "p_bonferroni": 5.791217349351133e-06
+    }
+  ],
+  "holdout": [
+    {
+      "model": "Logistic regression",
+      "roc_auc": 1.0,
+      "accuracy": 1.0,
+      "n_correct": 12,
+      "accuracy_95ci_low_exact": 0.7353515306029488,
+      "accuracy_95ci_high_exact": 1.0,
+      "sensitivity_influenza": 1.0,
+      "specificity_bacterial": 1.0,
+      "n_test": 12
+    },
+    {
+      "model": "Random forest",
+      "roc_auc": 1.0,
+      "accuracy": 1.0,
+      "n_correct": 12,
+      "accuracy_95ci_low_exact": 0.7353515306029488,
+      "accuracy_95ci_high_exact": 1.0,
+      "sensitivity_influenza": 1.0,
+      "specificity_bacterial": 1.0,
+      "n_test": 12
+    }
+  ],
+  "nested_cv": [
+    {
+      "model": "Logistic regression",
+      "auc_mean_over_repeats": 1.0,
+      "auc_sd_over_repeats": 0.0,
+      "balanced_accuracy_mean": 0.9804347826086955
+    },
+    {
+      "model": "Random forest",
+      "auc_mean_over_repeats": 1.0,
+      "auc_sd_over_repeats": 0.0,
+      "balanced_accuracy_mean": 0.9847826086956522
+    },
+    {
+      "model": "Age only (baseline)",
+      "auc_mean_over_repeats": 0.9448849104859335,
+      "auc_sd_over_repeats": 0.005270790262455089,
+      "balanced_accuracy_mean": 0.8107416879795396
+    },
+    {
+      "model": "Age + sex (baseline)",
+      "auc_mean_over_repeats": 0.9124040920716112,
+      "auc_sd_over_repeats": 0.039846523603201796,
+      "balanced_accuracy_mean": 0.8062659846547314
+    },
+    {
+      "model": "Type-I IFN score (untrained, a priori gene set)",
+      "auc_mean_over_repeats": 0.9462915601023019,
+      "auc_sd_over_repeats": NaN,
+      "balanced_accuracy_mean": NaN
+    }
+  ],
+  "permutation": {
+    "observed_cv_auc": 1.0,
+    "perm_auc_mean": 0.49837916666666665,
+    "perm_auc_95pct": 0.709375,
+    "n_permutations": 200.0,
+    "p_value": 0.004975124378109453
+  },
+  "nasal": {
+    "DE": [
+      {
+        "contrast": "8h vs 0h",
+        "n_donors": 10,
+        "genes_tested": 15929,
+        "DEGs_up": 65,
+        "DEGs_down": 36
+      },
+      {
+        "contrast": "24h vs 0h",
+        "n_donors": 7,
+        "genes_tested": 17327,
+        "DEGs_up": 645,
+        "DEGs_down": 239
+      },
+      {
+        "contrast": "48h vs 0h",
+        "n_donors": 7,
+        "genes_tested": 17676,
+        "DEGs_up": 825,
+        "DEGs_down": 909
+      }
+    ],
+    "overlap": [
+      {
+        "nasal_contrast": "8h vs 0h",
+        "genes_in_common": 13523,
+        "nasal_up": 52,
+        "blood_flu_up": 491,
+        "overlap_up": 35,
+        "expected_overlap": 1.9,
+        "hypergeom_p": 1.495775223007442e-38,
+        "spearman_LFC_all_common": 0.085,
+        "IFNab_genes": 57,
+        "IFNab_genes_up_nasal": 16,
+        "spearman_LFC_IFNab_genes": 0.687
+      },
+      {
+        "nasal_contrast": "24h vs 0h",
+        "genes_in_common": 14255,
+        "nasal_up": 523,
+        "blood_flu_up": 513,
+        "overlap_up": 208,
+        "expected_overlap": 18.8,
+        "hypergeom_p": 1.489265240506611e-173,
+        "spearman_LFC_all_common": 0.232,
+        "IFNab_genes": 58,
+        "IFNab_genes_up_nasal": 35,
+        "spearman_LFC_IFNab_genes": 0.791
+      },
+      {
+        "nasal_contrast": "48h vs 0h",
+        "genes_in_common": 14424,
+        "nasal_up": 644,
+        "blood_flu_up": 517,
+        "overlap_up": 219,
+        "expected_overlap": 23.1,
+        "hypergeom_p": 2.0699247856960916e-166,
+        "spearman_LFC_all_common": 0.219,
+        "IFNab_genes": 58,
+        "IFNab_genes_up_nasal": 38,
+        "spearman_LFC_IFNab_genes": 0.77
+      }
+    ],
+    "ifn_tests": [
+      {
+        "comparison": "8h vs 0h",
+        "n_donors": 10,
+        "median_0h": -0.5659935663722788,
+        "median_t": -0.2975225507771472,
+        "wilcoxon_p": 0.00390625
+      },
+      {
+        "comparison": "24h vs 0h",
+        "n_donors": 7,
+        "median_0h": -0.5349279420004791,
+        "median_t": 0.846474150309543,
+        "wilcoxon_p": 0.015625
+      },
+      {
+        "comparison": "48h vs 0h",
+        "n_donors": 7,
+        "median_0h": -0.5349279420004791,
+        "median_t": 0.8561782827494786,
+        "wilcoxon_p": 0.015625
+      }
+    ]
+  }
+}

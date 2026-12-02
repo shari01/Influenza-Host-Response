@@ -1,0 +1,61 @@
+sample_id,subject_id,group,age,sex,race,batch
+DU09-02S0000101,ADEA56,Healthy,19,Female,Asian,1
+DU09-02S0000103,161D38,Healthy,18,Male,White,1
+DU09-02S0000105,A34BBC,Healthy,18,Male,Asian,1
+DU09-02S0000113,32A2DF,Healthy,19,Male,White,1
+DU09-02S0000106,F1D2AB,Healthy,19,Male,White,1
+DU09-02S0000114,E77BE3,Healthy,18,Female,White,1
+DU09-02S0000158,237BC6,Healthy,20,Male,Asian,1
+DU09-02S0000115,802B93,Healthy,18,Female,White,1
+DU09-02S0000120,21345A,Healthy,18,Male,Other/More than one race,1
+DU09-02S0000157,2EA10A,Healthy,19,Male,Asian,1
+DU09-02S0000116,B6068D,Healthy,18,Male,White,1
+DU09-02S0000111,3C422E,Healthy,18,Male,White,1
+DU09-02S0000154,C82C18,Healthy,18,Female,Asian,1
+DU09-02S0000150,7F13CD,Healthy,18,Female,White,1
+DU09-02S0000151,6509F9,Healthy,18,Female,Asian,1
+DU09-02S0000155,BDB9A1,Healthy,19,Male,White,1
+DU09-02S0000149,6AA2B5,Healthy,18,Female,Asian,1
+DU09-02S0000153,052022,Healthy,18,Male,White,1
+DU09-02S0000156,C15597,Healthy,18,Female,White,2
+105920,61DE97,Influenza,21,Female,White,1
+DU09-03S0000774,4D4F7C,Influenza,50,Female,Black/African American,1
+DU09-03S0000775,C4D511,Influenza,39,Female,Black/African American,1
+DU09-03S19478,A1470A,Influenza,23,Female,Black/African American,1
+105861,1ABCEB,Influenza,0,Male,White,1
+105929,8302D4,Influenza,51,Female,Black/African American,1
+DU09-02S0000142,2958E6,Influenza,18,Female,White,1
+105841,1EDB6C,Influenza,18,Male,White,1
+DU09-02S0000143,C49FF2,Influenza,18,Male,White,1
+105842,7E956E,Influenza,18,Female,American Indian/Alaska Native,1
+105927,F181B3,Influenza,18,Male,White,1
+DU09-03S0000632,48842A,Influenza,15,Male,White,1
+105847,51312F,Influenza,14,Male,White,1
+105848,477FBB,Influenza,16,Male,White,1
+DU09-03S0000604,44DF6B,Influenza,19,Male,Black/African American,2
+DU09-03S0000611,658A11,Influenza,14,Male,White,2
+105853,7E7003,Influenza,16,Female,Unknown/Not reported,2
+94189,A1BD46,Bacterial,57,Female,Black/African American,1
+97389,ADC430,Bacterial,69,Male,Unknown/Not reported,1
+DU09-03S19498,AB87B2,Bacterial,72,Female,Black/African American,1
+97392,8304CA,Bacterial,75,Female,Black/African American,1
+95967,9C7138,Bacterial,38,Female,Black/African American,1
+95968,3E4D81,Bacterial,76,Male,Black/African American,1
+95969,8C773D,Bacterial,55,Male,Black/African American,1
+94486,4F4B07,Bacterial,38,Male,Black/African American,1
+97394,A48B6B,Bacterial,87,Female,Black/African American,1
+97395,A76F44,Bacterial,84,Male,Black/African American,1
+95970,BFC68B,Bacterial,79,Male,Black/African American,1
+97403,26BA6E,Bacterial,80,Male,Black/African American,1
+DU09-03S19475,736488,Bacterial,39,Female,Black/African American,1
+95981,5DD4F4,Bacterial,53,Male,Black/African American,1
+95982,5835FC,Bacterial,35,Female,Black/African American,1
+96004,CDF6C5,Bacterial,37,Male,Black/African American,1
+97406,2D444D,Bacterial,85,Female,Black/African American,1
+95986,BE5D74,Bacterial,74,Female,White,1
+97407,A983BF,Bacterial,81,Male,Black/African American,1
+95994,0782B0,Bacterial,51,Female,Unknown/Not reported,1
+95996,13DB02,Bacterial,60,Female,White,1
+95997,0FD2F9,Bacterial,52,Female,Black/African American,1
+94478,896282,Bacterial,68,Female,Black/African American,2
+95971,F222E4,Bacterial,33,Female,Black/African American,2

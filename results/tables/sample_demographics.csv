@@ -1,0 +1,4 @@
+group,n,age_median,age_IQR,age_range,female_n,female_pct,batch1_n,batch2_n
+Healthy,19,18.0,18-19,18-20,8,42.1,18,1
+Influenza,17,18.0,16-21,0-51,8,47.1,14,3
+Bacterial,24,64.0,48-77,33-87,14,58.3,22,2

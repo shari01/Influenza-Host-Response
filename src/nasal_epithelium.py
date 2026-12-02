@@ -14,7 +14,7 @@ are consistent.
 Model: PyDESeq2 ~ donor + time (paired by donor). Contrasts 8h, 24h and 48h
 vs 0h. DEG = padj < 0.05 and |log2FC| > 1.
 
-Outputs (results/tables/nasal_*, results/figures/fig9_*, fig10_*)
+Outputs: results/tables/nasal_* (figures 9-10 are drawn by figures.py)
 
 Run:  python src/nasal_epithelium.py
 """
@@ -32,11 +32,9 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import config as C  # noqa: E402
 import common  # noqa: E402
-import plotting as P  # noqa: E402
 from data_download import download, load_gene_annotation  # noqa: E402
 from enrichment import IFN_TERM_PATTERN, restrict, run_ora  # noqa: E402
 
-import matplotlib.pyplot as plt  # noqa: E402
 from pydeseq2.dds import DeseqDataSet  # noqa: E402
 from pydeseq2.default_inference import DefaultInference  # noqa: E402
 from pydeseq2.ds import DeseqStats  # noqa: E402
@@ -46,7 +44,6 @@ ACC = "GSE137747"
 BASE = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137747/"
 RAW = C.RAW_DIR / ACC
 TIMES = ["0h", "8h", "24h", "48h"]
-TIME_COLORS = {"0h": "#c2c2c2", "8h": "#9dc8f7", "24h": "#338ced", "48h": "#0e3d7e"}
 
 
 def parse_series_matrix(path: Path) -> pd.DataFrame:
@@ -91,7 +88,6 @@ def ifn_gene_set(background: set[str]) -> tuple[str, list[str]]:
 
 
 def main() -> None:
-    P.set_style()
     RAW.mkdir(parents=True, exist_ok=True)
     print(f"Fetching {ACC} ...")
     cpath = download(BASE + "suppl/GSE137747_genecounts_final.txt.gz", RAW / "GSE137747_genecounts_final.txt.gz")
@@ -223,53 +219,7 @@ def main() -> None:
     print(f"\nNasal IFN score ({len(rows)} genes of '{term}'), paired Wilcoxon vs 0h:")
     print(tests.to_string(index=False, float_format=lambda v: f"{v:.3g}"))
 
-    # ---- Figures ------------------------------------------------------------
-    fig, ax = plt.subplots(figsize=(4.6, 3.8))
-    xs = {t: i for i, t in enumerate(TIMES)}
-    for donor, r in piv.iterrows():
-        pts = [(xs[t], r[t]) for t in TIMES if not pd.isna(r.get(t))]
-        ax.plot(*zip(*pts), color=C.AXIS, linewidth=0.8, zorder=1)
-    for t in TIMES:
-        v = score.loc[score["time"] == t, "ifn_score"]
-        ax.scatter([xs[t]] * len(v), v, s=26, color=TIME_COLORS[t], edgecolor="white", linewidth=0.6, zorder=3)
-        ax.hlines(v.median(), xs[t] - 0.25, xs[t] + 0.25, color=C.INK, linewidth=1.4, zorder=4)
-    ax.set_xticks(range(len(TIMES)), [f"{t}\n(n={int((score['time'] == t).sum())})" for t in TIMES])
-    ax.set_xlabel("Time after influenza infection")
-    ax.set_ylabel("Type-I IFN score\n(mean z-scored VST)")
-    ax.set_title("Nasal epithelium (GSE137747): IFN-α/β genes\nlines connect samples from the same donor",
-                 loc="left", fontsize=9)
-    ax.yaxis.grid(True)
-    ax.set_axisbelow(True)
-    P.save(fig, "fig9_nasal_ifn_timecourse")
-
-    fig, axes = plt.subplots(1, 3, figsize=(12, 4), sharey=True)
-    for ax, t in zip(axes, TIMES[1:]):
-        res = res_all[t]
-        common_ids = res.index[res["padj"].notna()].intersection(blood.index[blood["padj"].notna()])
-        x = blood.loc[common_ids, "log2FoldChange"]
-        y = res.loc[common_ids, "log2FoldChange"]
-        isg = res.loc[common_ids, "symbol"].isin(ifn_genes)
-        ax.scatter(x[~isg], y[~isg], s=4, color=C.NS_COLOR, alpha=0.4, linewidth=0, rasterized=True,
-                   label="Other genes")
-        ax.scatter(x[isg], y[isg], s=18, color=C.UP_COLOR, edgecolor="white", linewidth=0.4, zorder=3,
-                   label=f"IFN-α/β genes (n={int(isg.sum())})")
-        for g in res.loc[common_ids][isg].nlargest(6, "log2FoldChange").index:
-            ax.annotate(res.loc[g, "symbol"], (x[g], y[g]), fontsize=6.5, xytext=(3, 2),
-                        textcoords="offset points")
-        o = overlap.set_index("nasal_contrast").loc[f"{t} vs 0h"]
-        ax.axhline(0, color=C.AXIS, linewidth=0.6, zorder=0)
-        ax.axvline(0, color=C.AXIS, linewidth=0.6, zorder=0)
-        ax.set_title(f"Nasal {t} vs 0h", loc="left")
-        ax.text(0.02, 0.98, f"Spearman ρ (IFN genes) = {o['spearman_LFC_IFNab_genes']:.2f}\n"
-                f"ρ (all genes) = {o['spearman_LFC_all_common']:.2f}",
-                transform=ax.transAxes, va="top", fontsize=7, color=C.INK_SECONDARY)
-        ax.set_xlabel("Blood log2FC (Influenza / Healthy)")
-    axes[0].set_ylabel("Nasal epithelium log2FC (t / 0h)")
-    axes[-1].legend(loc="lower right", fontsize=7)
-    fig.suptitle("Cross-tissue comparison: blood (GSE161731) vs infected nasal epithelium (GSE137747)",
-                 x=0.01, ha="left", fontweight="bold")
-    fig.tight_layout()
-    P.save(fig, "fig10_blood_vs_nasal_lfc")
+    # Figures (fig9, fig10) are drawn by figures.py from the tables above.
     print("\nNasal extension done.")
 
 

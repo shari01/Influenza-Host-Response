@@ -280,8 +280,8 @@ def main() -> None:
     a(f"\n![IFN score]({FIG}/fig7_interferon_score.png)\n")
 
     # 7
-    a("## 7. Classifier: Influenza vs Bacterial\n")
-    a("All feature processing (log-CPM, expression filter, univariate selection, scaling) is "
+    a("## 7. Classifier\n")
+    a("Task: Influenza (positive class) vs bacterial pneumonia. All feature processing (log-CPM, expression filter, univariate selection, scaling) is "
       "inside the cross-validated pipeline, so test samples never inform feature selection.\n")
     a(f"**Hold-out test set** (stratified {int(100*(1-C.TEST_SIZE))}/{int(100*C.TEST_SIZE)} split, "
       "scored once):\n")

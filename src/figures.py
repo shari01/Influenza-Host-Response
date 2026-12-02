@@ -8,6 +8,8 @@
   fig6_confusion_matrices        hold-out and nested-CV confusion matrices
   fig7_interferon_score          type-I IFN score per group
   fig8_classifier_genes          expression of the most stable classifier genes
+  fig9_nasal_ifn_timecourse      (extension) nasal IFN score over time, paired by donor
+  fig10_blood_vs_nasal_lfc       (extension) blood vs nasal log2FC, IFN genes highlighted
 
 Run:  python src/figures.py
 """
@@ -249,13 +251,14 @@ def fig_enrichment(n_per_dir=10):
                      fontweight="bold")
         fig.tight_layout(rect=(0, 0, 0.92, 1))
         if sc is not None:
-            cax = fig.add_axes([0.93, 0.55, 0.018, 0.25])
+            cax = fig.add_axes([0.935, 0.62, 0.018, 0.22])
             cb = fig.colorbar(sc, cax=cax)
-            cb.set_label("-log10 FDR", fontsize=7.5)
-            for n in sorted({int(round(smax * f)) for f in (0.25, 0.5, 1.0)} - {0}):
-                axes[0].scatter([], [], s=20 + 180 * n / smax, color=C.SEQ_BLUE[3], label=str(n))
-            axes[0].legend(title="Genes", loc="upper left", bbox_to_anchor=(1.01, 0.45 if heights[0] > 4 else 1.0),
-                           fontsize=7, title_fontsize=7.5, labelspacing=1.0)
+            cb.ax.set_title("-log10\nFDR", fontsize=7.5, loc="left")
+            cb.ax.tick_params(labelsize=7)
+            handles = [plt.scatter([], [], s=20 + 180 * n / smax, color=C.SEQ_BLUE[3], label=str(n))
+                       for n in sorted({int(round(smax * f)) for f in (0.25, 0.5, 1.0)} - {0})]
+            fig.legend(handles=handles, title="Genes", loc="upper left", bbox_to_anchor=(0.92, 0.52),
+                       fontsize=7, title_fontsize=7.5, labelspacing=1.2, frameon=False)
         P.save(fig, f"fig4_enrichment_{name}")
 
 
@@ -272,9 +275,10 @@ def fig_roc():
         c = rc["nested_cv"][name]
         fpr, m, s = map(np.array, (c["fpr"], c["tpr_mean"], c["tpr_sd"]))
         auc, sd = cv.loc[name, "auc_mean_over_repeats"], cv.loc[name, "auc_sd_over_repeats"]
-        ls = "-" if "baseline" not in name else (0, (1, 0))
-        ax.plot(fpr, m, color=MODEL_COLORS[name], linewidth=2, linestyle=ls,
-                label=f"{name}: AUC {auc:.2f} ± {sd:.2f}")
+        # LR drawn thick underneath, RF dashed on top, so overlapping curves stay visible
+        lw, ls = {"Logistic regression": (3.4, "-"), "Random forest": (1.6, (0, (4, 2)))}.get(name, (2, "-"))
+        ax.plot(fpr, m, color=MODEL_COLORS[name], linewidth=lw, linestyle=ls,
+                label=f"{name}: AUC {auc:.3f} ± {sd:.3f}")
         if "baseline" not in name:
             ax.fill_between(fpr, np.clip(m - s, 0, 1), np.clip(m + s, 0, 1),
                             color=MODEL_COLORS[name], alpha=0.12, linewidth=0)
@@ -289,8 +293,8 @@ def fig_roc():
         lw, ls = (3.2, "-") if name == "Logistic regression" else (1.6, (0, (4, 2)))
         ax.step(c["fpr"], c["tpr"], where="post", color=MODEL_COLORS[name], linewidth=lw,
                 linestyle=ls,
-                label=(f"{name}: AUC {r['roc_auc']:.2f}; {int(r['n_correct'])}/{int(r['n_test'])} correct "
-                       f"(acc. 95% CI {100*r['accuracy_95ci_low_exact']:.0f}-"
+                label=(f"{name}: AUC {r['roc_auc']:.2f}\n{int(r['n_correct'])}/{int(r['n_test'])} correct "
+                       f"(accuracy 95% CI {100*r['accuracy_95ci_low_exact']:.0f}-"
                        f"{100*r['accuracy_95ci_high_exact']:.0f}%)"))
     ax.plot([0, 1], [0, 1], color=C.AXIS, linewidth=0.8)
     n_te = int(ho.iloc[0]["n_test"])
@@ -313,8 +317,11 @@ def fig_roc():
     ax.hist(null, bins=25, color=C.NS_COLOR, edgecolor="white", linewidth=0.8)
     ax.axvline(obs, color=C.INK, linewidth=2)
     p = pd.read_csv(C.TABLES_DIR / "classifier_permutation_test.csv").iloc[0]
-    ax.text(obs, ax.get_ylim()[1] * 0.95, f" observed\n AUC {obs:.2f}\n p = {p['p_value']:.3f}",
-            ha="right" if obs > 0.8 else "left", va="top", fontsize=7.5)
+    right = obs > 0.8
+    ax.text(obs + (-0.015 if right else 0.015), ax.get_ylim()[1] * 0.95,
+            f"observed AUC {obs:.2f}\np = {p['p_value']:.3f}",
+            ha="right" if right else "left", va="top", fontsize=7.5,
+            bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="none"))
     ax.set_xlabel("Cross-validated ROC-AUC")
     ax.set_ylabel("Permutations")
     ax.set_title(f"C  Label-permutation null ({len(null)} permutations)", loc="left")
@@ -411,12 +418,83 @@ def fig_classifier_genes(vst, meta, n=8):
                 f"higher in {side} (log2FC {r['DE_log2FoldChange']:+.1f})",
                 transform=ax.transAxes, va="top", fontsize=6.5, color=C.INK_SECONDARY)
         ax.tick_params(axis="x", labelsize=7)
+        lo, hi = df["v"].min(), df["v"].max()
+        ax.set_ylim(lo - 0.05 * (hi - lo), hi + 0.38 * (hi - lo))   # headroom for annotation
     for ax in axes.ravel()[len(stable):]:
         ax.set_axis_off()
     fig.suptitle("Most stably selected classifier genes (logistic regression, nested CV)",
                  x=0.01, ha="left", fontweight="bold")
     fig.tight_layout()
     P.save(fig, "fig8_classifier_genes")
+
+
+# ---------------------------------------------------------------------------
+NASAL_TIMES = ["0h", "8h", "24h", "48h"]
+NASAL_TIME_COLORS = {"0h": "#c2c2c2", "8h": "#9dc8f7", "24h": "#338ced", "48h": "#0e3d7e"}
+
+
+def ifn_ab_genes() -> set[str]:
+    lib = json.loads((C.GENESET_DIR / f"{C.ENRICHR_LIBRARIES['Reactome']}.json").read_text())
+    term = next(t for t in lib if re.match(r"^Interferon Alpha/Beta Signaling", t))
+    return set(lib[term])
+
+
+def fig_nasal_ifn():
+    score = pd.read_csv(C.TABLES_DIR / "nasal_ifn_score.csv", index_col=0)
+    piv = score.pivot(index="donor", columns="time", values="ifn_score")
+    fig, ax = plt.subplots(figsize=(4.6, 3.8))
+    xs = {t: i for i, t in enumerate(NASAL_TIMES)}
+    for _, r in piv.iterrows():
+        pts = [(xs[t], r[t]) for t in NASAL_TIMES if t in r.index and not pd.isna(r[t])]
+        ax.plot(*zip(*pts), color=C.AXIS, linewidth=0.8, zorder=1)
+    for t in NASAL_TIMES:
+        v = score.loc[score["time"] == t, "ifn_score"]
+        ax.scatter([xs[t]] * len(v), v, s=26, color=NASAL_TIME_COLORS[t], edgecolor="white",
+                   linewidth=0.6, zorder=3)
+        ax.hlines(v.median(), xs[t] - 0.25, xs[t] + 0.25, color=C.INK, linewidth=1.4, zorder=4)
+    ax.set_xticks(range(len(NASAL_TIMES)),
+                  [f"{t}\n(n={int((score['time'] == t).sum())})" for t in NASAL_TIMES])
+    ax.set_xlabel("Time after influenza infection")
+    ax.set_ylabel("Type-I IFN score\n(mean z-scored VST)")
+    ax.set_title("Nasal epithelium (GSE137747): IFN-α/β genes\n"
+                 "lines connect samples from the same donor; bar = median", loc="left", fontsize=9)
+    ax.yaxis.grid(True)
+    ax.set_axisbelow(True)
+    P.save(fig, "fig9_nasal_ifn_timecourse")
+
+
+def fig_blood_vs_nasal():
+    blood = pd.read_csv(C.TABLES_DIR / "DE_Influenza_vs_Healthy_full.csv", index_col=0)
+    overlap = pd.read_csv(C.TABLES_DIR / "nasal_blood_overlap.csv").set_index("nasal_contrast")
+    ifn = ifn_ab_genes()
+    fig, axes = plt.subplots(1, 3, figsize=(12.5, 4.2), sharey=True)
+    for ax, t in zip(axes, NASAL_TIMES[1:]):
+        res = pd.read_csv(C.TABLES_DIR / f"nasal_DE_{t}_vs_0h_full.csv", index_col=0)
+        ids = res.index[res["padj"].notna()].intersection(blood.index[blood["padj"].notna()])
+        x, y = blood.loc[ids, "log2FoldChange"], res.loc[ids, "log2FoldChange"]
+        isg = res.loc[ids, "symbol"].isin(ifn)
+        ax.scatter(x[~isg], y[~isg], s=4, color=C.NS_COLOR, alpha=0.4, linewidth=0,
+                   rasterized=True, label="Other genes")
+        ax.scatter(x[isg], y[isg], s=18, color=C.UP_COLOR, edgecolor="white", linewidth=0.4,
+                   zorder=3, label=f"IFN-α/β genes (n={int(isg.sum())})")
+        top = res.loc[ids][isg].nlargest(6, "log2FoldChange").index
+        texts = [ax.text(x[g], y[g], res.loc[g, "symbol"], fontsize=6.5, color=C.INK) for g in top]
+        adjust_text(texts, ax=ax, arrowprops=dict(arrowstyle="-", color=C.INK_SECONDARY, lw=0.4))
+        o = overlap.loc[f"{t} vs 0h"]
+        ax.axhline(0, color=C.AXIS, linewidth=0.6, zorder=0)
+        ax.axvline(0, color=C.AXIS, linewidth=0.6, zorder=0)
+        ax.set_title(f"Nasal {t} vs 0h", loc="left")
+        ax.text(0.02, 0.98, f"Spearman ρ, IFN-α/β genes = {o['spearman_LFC_IFNab_genes']:.2f}\n"
+                f"Spearman ρ, all genes = {o['spearman_LFC_all_common']:.2f}\n"
+                f"shared up-DEGs: {int(o['overlap_up'])} (expected {o['expected_overlap']:.1f})",
+                transform=ax.transAxes, va="top", fontsize=7, color=C.INK_SECONDARY)
+        ax.set_xlabel("Blood log2FC (Influenza / Healthy)")
+    axes[0].set_ylabel("Nasal epithelium log2FC (t / 0h)")
+    axes[-1].legend(loc="lower right", fontsize=7)
+    fig.suptitle("Cross-tissue comparison: blood (GSE161731) vs infected nasal epithelium (GSE137747)",
+                 x=0.01, ha="left", fontweight="bold")
+    fig.tight_layout()
+    P.save(fig, "fig10_blood_vs_nasal_lfc")
 
 
 def main() -> None:
@@ -434,6 +512,9 @@ def main() -> None:
         fig_classifier_genes(vst, meta)
     else:
         print("  classifier outputs missing - run classifier.py first")
+    if (C.TABLES_DIR / "nasal_ifn_score.csv").exists():
+        fig_nasal_ifn()
+        fig_blood_vs_nasal()
 
 
 if __name__ == "__main__":
